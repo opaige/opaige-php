@@ -9,6 +9,24 @@ abstract class Operations
 {
     abstract protected function http(): Requester;
 
+    /** Applications received from your website, newest first. GET /applications */
+    public function listSiteApplications(): mixed
+    {
+        return $this->http()->request('GET', '/applications', [], null, null, null, []);
+    }
+
+    /** An application from an agency's own website: travellers on the client list and the documents, waiting in Online applications for Start. POST /applications */
+    public function submitSiteApplication(array $body): mixed
+    {
+        return $this->http()->request('POST', '/applications', [], $body, null, null, []);
+    }
+
+    /** From an agency's own website: where an application is, by its reference and the phone number it was sent with. POST /applications/track */
+    public function trackSiteApplication(array $body): mixed
+    {
+        return $this->http()->request('POST', '/applications/track', [], $body, null, null, []);
+    }
+
     /** A day’s appointments with the file state and the counter stage. GET /appointments */
     public function listAppointments(string|int|null $date = null): mixed
     {
@@ -63,7 +81,7 @@ abstract class Operations
         return $this->http()->request('POST', '/cases/' . rawurlencode($id) . '/file', [], null, null, null, []);
     }
 
-    /** An itinerary, cover letter, submission brief or third-party letter. POST /documents */
+    /** An itinerary (free), or a cover letter, submission brief or third-party letter ($1). POST /documents */
     public function makeDocument(array $body, string|int|null $format = null): mixed
     {
         return $this->http()->request('POST', '/documents', ['format' => $format], $body, null, null, []);
@@ -111,10 +129,22 @@ abstract class Operations
         return $this->http()->request('POST', '/forms', ['format' => $format], $body, null, null, []);
     }
 
+    /** A national identity card read from photos (Pakistan CNIC and NICOP). POST /id-cards */
+    public function readIdCard(?string $file = null, string $filename = 'file.pdf', array $fields = []): mixed
+    {
+        return $this->http()->request('POST', '/id-cards', [], null, $file, $filename, $fields);
+    }
+
     /** Every case billed, due or paid. GET /invoices */
     public function listInvoices(string|int|null $status = null, string|int|null $from = null, string|int|null $to = null): mixed
     {
         return $this->http()->request('GET', '/invoices', ['status' => $status, 'from' => $from, 'to' => $to], null, null, null, []);
+    }
+
+    /** From an agency's own website: a club member's own card, from the card link the agency sent her. GET /member-card */
+    public function getMemberCard(string|int|null $site = null, string|int|null $card = null): mixed
+    {
+        return $this->http()->request('GET', '/member-card', ['site' => $site, 'card' => $card], null, null, null, []);
     }
 
     /** Who on a flight needs a visa, and by when to file. POST /passengers/check */
@@ -147,6 +177,12 @@ abstract class Operations
         return $this->http()->request('GET', '/passengers/status', ['ref' => $ref], null, null, null, []);
     }
 
+    /** A passport read from a photo or scan of its identity page and machine-readable zone. POST /passports */
+    public function readPassport(?string $file = null, string $filename = 'file.pdf', array $fields = []): mixed
+    {
+        return $this->http()->request('POST', '/passports', [], null, $file, $filename, $fields);
+    }
+
     /** What a passport needs for a destination. GET /requirements */
     public function checkRequirements(string|int|null $passport = null, string|int|null $destination = null, string|int|null $residence = null, string|int|null $stayDays = null): mixed
     {
@@ -175,6 +211,12 @@ abstract class Operations
     public function listRuleNotices(string|int|null $since = null): mixed
     {
         return $this->http()->request('GET', '/rules/notices', ['since' => $since], null, null, null, []);
+    }
+
+    /** From an agency's own website: someone asks to be told when something happens (first: the office opening). POST /site-subscribers */
+    public function joinSiteList(array $body): mixed
+    {
+        return $this->http()->request('POST', '/site-subscribers', [], $body, null, null, []);
     }
 
     /** Prepare a skilled application (Australia 189/190/491, Canada Express Entry, Germany EU Blue Card, UK Skilled Worker): every field filled or marked missing, the claim worked from what the profile proves, each fact tied to its document (billed as one form). POST /skilled/applications */
@@ -273,7 +315,7 @@ abstract class Operations
         return $this->http()->request('GET', '/submissions', [], null, null, null, []);
     }
 
-    /** Fill a visa application on the government portal, stopping before the declarations (au-600, au-500), at the applicant's signature (us-ds160), or completed with its reference (fr-schengen). POST /submissions */
+    /** Fill a visa application on the government portal, stopping before the declarations (au-600, au-500), at the applicant's signature (us-ds160), at the declaration with its GWF reference (uk-visitor), or completed with its reference (fr-schengen). POST /submissions */
     public function createSubmission(array $body, ?string $idempotencyKey = null): mixed
     {
         return $this->http()->request('POST', '/submissions', [], $body, null, null, [], $idempotencyKey);
@@ -283,6 +325,12 @@ abstract class Operations
     public function getSubmission(string $id): mixed
     {
         return $this->http()->request('GET', '/submissions/' . rawurlencode($id), [], null, null, null, []);
+    }
+
+    /** ca-visitor and uk-visitor: the portal sign-in, and sign_url, the applicant's page to accept the declaration. GET /submissions/{id}/account */
+    public function getSubmissionAccount(string $id): mixed
+    {
+        return $this->http()->request('GET', '/submissions/' . rawurlencode($id) . '/account', [], null, null, null, []);
     }
 
     /** us-ds160 with code_by partner: the US site's security code your staff read in code.image. POST /submissions/{id}/code */
@@ -361,6 +409,12 @@ abstract class Operations
     public function getUsage(string|int|null $month = null): mixed
     {
         return $this->http()->request('GET', '/usage', ['month' => $month], null, null, null, []);
+    }
+
+    /** From an agency's own website: the office visit times it may offer, from the agency's client hours, free times only. GET /visit-slots */
+    public function listVisitSlots(string|int|null $site = null): mixed
+    {
+        return $this->http()->request('GET', '/visit-slots', ['site' => $site], null, null, null, []);
     }
 
 }
