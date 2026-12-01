@@ -129,7 +129,7 @@ abstract class Operations
         return $this->http()->request('POST', '/forms', ['format' => $format], $body, null, null, []);
     }
 
-    /** A national identity card read from photos (Pakistan CNIC and NICOP). POST /id-cards */
+    /** A national identity card read from photos (Pakistan CNIC and NICOP; 100 free reads a month, then $0.10). POST /id-cards */
     public function readIdCard(?string $file = null, string $filename = 'file.pdf', array $fields = []): mixed
     {
         return $this->http()->request('POST', '/id-cards', [], null, $file, $filename, $fields);
@@ -177,7 +177,7 @@ abstract class Operations
         return $this->http()->request('GET', '/passengers/status', ['ref' => $ref], null, null, null, []);
     }
 
-    /** A passport read from a photo or scan of its identity page and machine-readable zone. POST /passports */
+    /** A passport read from a photo or scan of its identity page and machine-readable zone (100 free reads a month, then $0.10). POST /passports */
     public function readPassport(?string $file = null, string $filename = 'file.pdf', array $fields = []): mixed
     {
         return $this->http()->request('POST', '/passports', [], null, $file, $filename, $fields);
@@ -355,6 +355,24 @@ abstract class Operations
     public function submitAndPay(string $id, array $body, ?string $idempotencyKey = null): mixed
     {
         return $this->http()->request('POST', '/submissions/' . rawurlencode($id) . '/submit', [], $body, null, null, [], $idempotencyKey);
+    }
+
+    /** A group of up to 500 travellers in one call, each its own submission; nothing starts unless every one can be filed. POST /submissions/batches */
+    public function createSubmissionBatch(array $body, ?string $idempotencyKey = null): mixed
+    {
+        return $this->http()->request('POST', '/submissions/batches', [], $body, null, null, [], $idempotencyKey);
+    }
+
+    /** The group as it stands: counts by status and one row per traveller (status, trn, pay_url, paid, next_step); ?format=csv for a spreadsheet. GET /submissions/batches/{id} */
+    public function getSubmissionBatch(string $id, string|int|null $format = null): mixed
+    {
+        return $this->http()->request('GET', '/submissions/batches/' . rawurlencode($id), ['format' => $format], null, null, null, []);
+    }
+
+    /** Which documents each visa takes: where they go in the request, required or not, formats and sizes, and when they are uploaded. GET /submissions/documents */
+    public function submissionDocuments(string|int|null $visa = null): mixed
+    {
+        return $this->http()->request('GET', '/submissions/documents', ['visa' => $visa], null, null, null, []);
     }
 
     /** us-ds160: a hosted link where the applicant completes what you do not hold, with their passport and photo, and signs. POST /submissions/intakes */
